@@ -1,78 +1,42 @@
 # Scroll Sprite
 
-[![CI](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+**轻滚、猛划、急停，看看小角色怎么找回平衡。** 纯 TypeScript 内核把滚动速度变成倾斜、挤压、阴影和停下后的眨眼。可以试三款内置角色，也可以接入自己的 SVG。
 
-> **让滚动拥有重量感。**
->
-> 一个把滚动速度变成弹簧、挤压、影子与眨眼反馈的 TypeScript 动效内核，配套可调 Playground 和原创 SVG 小角色。
->
-> Motion that listens to your scroll. A tiny TypeScript motion system that turns scroll velocity into spring, squash, shadow, and blink feedback—with a live playground and original SVG characters.
+[English](README.md) · [快速开始](#快速开始) · [![CI](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-![Scroll Sprite demo](assets/demo.gif)
-
-## 为什么值得下载
-
-- The first viewport shows the effect instead of explaining it.
-- The core is pure TypeScript and has no DOM dependency.
-- React and vanilla adapters are included.
-- A real playground exposes stiffness, damping, mass, velocity, tilt, squash, and reduced motion.
-- Original SVG characters make the demo immediately inspectable.
+![跟随滚动的小角色与弹簧参数调节面板](assets/demo.gif)
 
 ## 快速开始
 
+准备 Node.js 20+ 和 npm 10+，执行后打开 Vite 打印的地址。
+
 ```bash
-npm install
+git clone https://github.com/qiaoxun08/scroll-sprite.git
+cd scroll-sprite
+npm ci
 npm run dev
 ```
 
-## 工作方式
+保持质量和刚度不变，把阻尼分别调到 `8` 和 `26`，各点一次「快滚」，观察角色停稳的过程。再打开「减弱动态效果」比较差异。
 
-1. Scroll velocity is normalized into a bounded signal.
-2. A second-order spring gives the signal weight and continuity.
-3. The body tilts and compresses without jitter.
-4. The shadow responds to speed.
-5. The blink state machine waits for stillness, then gets out of the way.
+## 不打开浏览器也能试内核
 
-## 项目内容
+在刚克隆的目录执行下面的命令。第一个参数是经过的秒数，第二个是带方向的滚动速度，单位为像素每秒。留意速度归零时，倾角如何继续变化。
 
-| Area | What you get |
-|---|---|
-| Core | Spring integrator, fixed sub-steps, velocity mapping, blink state machine |
-| React | `useScrollSprite` + `<ScrollSprite />` |
-| Vanilla | CSS-variable DOM adapter |
-| Playground | Live sliders, quick-scroll tests, reduced motion, metrics |
-| Assets | Three original SVG character presets |
-| Quality | Tests, build, CI, Pages workflow, automated demo recording |
-
-## 最小使用方式
-
-```ts
-import { createScrollSprite } from "scroll-sprite";
-
-const sprite = createScrollSprite({
-  spring: { stiffness: 80, damping: 26, mass: 1 },
-  referenceVelocity: 2600,
-});
-
-const state = sprite.step(dt, scrollVelocity);
+```bash
+npm run build:lib
+node --input-type=module <<'JS'
+import { createScrollSprite } from './dist/index.js'
+const sprite = createScrollSprite()
+for (const velocity of [1800, 1800, 0, 0, -1800]) {
+  const { tilt, squashY } = sprite.step(1 / 60, velocity)
+  console.log({ velocity, tilt, squashY })
+}
+JS
 ```
 
-## 隐私与边界
+- [React](src/react/index.ts) 提供 `useScrollSprite` 和 `<ScrollSprite />`，接入时可参考[组件用法](playground/src/App.tsx)和[配套样式](playground/src/styles.css)。
+- [原生适配器](src/vanilla/index.ts)向元素写入 CSS 变量，卸载时调用 `destroy()`。
+- [纯计算内核](src/core/controller.ts)允许自己控制时间和渲染方式。运行 `npm run check` 可完成测试与构建。
 
-No analytics, accounts, or remote services. The demo and character assets are original and synthetic.
-
-## 文档
-
-- `README.md` — English introduction
-- `LICENSE` — MIT
-- `CONTRIBUTING.md` — 贡献边界
-- `SECURITY.md` — 安全反馈
-- `ARCHITECTURE.md` — 项目结构与边界
-- `CONTRIBUTING.md` — 贡献边界
-- `SECURITY.md` — 安全反馈
-- `CODE_OF_CONDUCT.md` — 社区准则
-- `CHANGELOG.md` — 版本记录
-
-## License
-
-MIT。
+[架构](ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [更新记录](CHANGELOG.md) · [MIT](LICENSE)
