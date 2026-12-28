@@ -1,4 +1,9 @@
 # Scroll Sprite
+> **让滚动拥有重量感。**
+>
+> 一个把滚动速度变成弹簧、挤压、影子与眨眼反馈的 TypeScript 动效内核，配套可调 Playground 和原创 SVG 小角色。
+>
+> Turn scroll velocity into spring, squash, shadow, and blink feedback—with a live playground and original SVG characters.
 
 **Motion that listens to your scroll.**
 
@@ -7,6 +12,12 @@ Scroll Sprite is a tiny, framework-friendly motion system for characters, illust
 The project is intentionally small and inspectable: the core is pure TypeScript with no DOM dependency, while the React and vanilla adapters only translate state into transforms.
 
 ![Scroll Sprite demo](assets/demo.gif)
+
+## Why teams download it
+
+- The first viewport proves the idea instead of describing it.
+- The interaction exposes the mechanism instead of hiding it behind marketing copy.
+- The repository is usable, testable, responsive, and safe to adapt.
 
 ## Why it feels different
 
