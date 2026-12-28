@@ -1,8 +1,8 @@
 # Scroll Sprite
 
-**轻滚、猛划、急停，看看小角色怎么找回平衡。** 纯 TypeScript 内核把滚动速度变成倾斜、挤压、阴影和停下后的眨眼。可以试三款内置角色，也可以接入自己的 SVG。
+页面滚得越快，SVG 小角色就歪得越厉害。停下来以后，弹簧把它拉回原位。可以接到 React 组件或普通网页里。
 
-[English](README.md) · [快速开始](#快速开始) · [![CI](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[在线演示](https://qiaoxun08.github.io/scroll-sprite/) · [English](README.md) · [快速开始](#快速开始) · [![CI](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ![跟随滚动的小角色与弹簧参数调节面板](assets/demo.gif)
 
@@ -19,7 +19,7 @@ npm run dev
 
 保持质量和刚度不变，把阻尼分别调到 `8` 和 `26`，各点一次「快滚」，观察角色停稳的过程。再打开「减弱动态效果」比较差异。
 
-## 不打开浏览器也能试内核
+## 在 Node.js 里计算倾角
 
 在刚克隆的目录执行下面的命令。第一个参数是经过的秒数，第二个是带方向的滚动速度，单位为像素每秒。留意速度归零时，倾角如何继续变化。
 

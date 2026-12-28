@@ -1,8 +1,8 @@
 # Scroll Sprite
 
-**Flick the page and watch a tiny character lean into the scroll.** A DOM-free TypeScript spring drives tilt, squash, shadows and idle blinks. Bring your own SVG or try the three built-in characters.
+Scroll Sprite animates an SVG character using scroll velocity. When scrolling stops, a spring brings the character upright. It works with React and plain JavaScript.
 
-[简体中文](README_CN.md) · [Quick start](#quick-start) · [![CI](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[Live demo](https://qiaoxun08.github.io/scroll-sprite/) · [简体中文](README_CN.md) · [Quick start](#quick-start) · [![CI](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ![A scroll-reactive character and adjustable spring controls](assets/demo.gif)
 
