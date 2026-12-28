@@ -172,23 +172,39 @@ export function App() {
     referenceVelocity,
     maxTilt,
     maxSquash,
-    blink: reducedMotion ? { idleDelay: Number.POSITIVE_INFINITY } : undefined,
+    blink: reducedMotion
+      ? { idleDelay: Number.POSITIVE_INFINITY }
+      : { idleDelay: 1.2, minGap: 1.8, maxGap: 2.6 },
   }), [stiffness, damping, mass, referenceVelocity, maxTilt, maxSquash, reducedMotion]);
 
   const state = useScrollSprite(options);
+  const motionState = reducedMotion
+    ? {
+        ...state,
+        velocitySignal: 0,
+        tilt: 0,
+        bodyVelocity: 0,
+        squashX: 1,
+        squashY: 1,
+        shadowScale: 1,
+        shadowOpacity: 1,
+        accessoryRotation: 0,
+        blinkClosure: 0,
+      }
+    : state;
 
   useEffect(() => {
     const demo = {
       scrollBy: (delta: number) => window.scrollBy({ top: delta, behavior: 'instant' }),
       setReducedMotion,
       setLanguage,
-      getState: () => state,
+      getState: () => motionState,
     };
     (window as typeof window & { __SCROLL_SPRITE_DEMO__?: typeof demo }).__SCROLL_SPRITE_DEMO__ = demo;
     return () => {
       delete (window as typeof window & { __SCROLL_SPRITE_DEMO__?: typeof demo }).__SCROLL_SPRITE_DEMO__;
     };
-  }, [state]);
+  }, [motionState]);
 
   return (
     <div className={`app ${reducedMotion ? 'is-reduced-motion' : ''}`}>
@@ -221,7 +237,7 @@ export function App() {
           </div>
           <div className="hero__visual" aria-label={t.previewLabel}>
             <div className="hero__halo" />
-            <ScrollSprite state={state} character={character} />
+            <ScrollSprite state={motionState} character={character} />
             <div className="hero__caption">
               <span>{t.captionA}</span>
               <span>•</span>
@@ -288,11 +304,11 @@ export function App() {
             </label>
 
             <div className="metrics" aria-live="polite">
-              <div><span>{t.metrics.signal}</span><strong>{state.velocitySignal.toFixed(2)}</strong></div>
-              <div><span>{t.metrics.tilt}</span><strong>{state.tilt.toFixed(2)}°</strong></div>
-              <div><span>{t.metrics.squash}</span><strong>{state.squashY.toFixed(3)}</strong></div>
+              <div><span>{t.metrics.signal}</span><strong>{motionState.velocitySignal.toFixed(2)}</strong></div>
+              <div><span>{t.metrics.tilt}</span><strong>{motionState.tilt.toFixed(2)}°</strong></div>
+              <div><span>{t.metrics.squash}</span><strong>{motionState.squashY.toFixed(3)}</strong></div>
               <div><span>{t.metrics.blink}</span><strong>{state.blinkCount}</strong></div>
-              <div><span>{t.metrics.accent}</span><strong>{state.accessoryRotation.toFixed(2)}°</strong></div>
+              <div><span>{t.metrics.accent}</span><strong>{motionState.accessoryRotation.toFixed(2)}°</strong></div>
               <div><span>{t.metrics.fps}</span><strong>60</strong></div>
             </div>
           </aside>
