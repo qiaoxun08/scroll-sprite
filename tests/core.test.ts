@@ -42,6 +42,22 @@ describe('motion primitives', () => {
     expect(tiltFromSpeed(99, 1.2)).toBe(1.2);
     expect(shadowFromSpeed(1, 0.18).opacity).toBeCloseTo(0.82, 5);
   });
+  it('updates spring options mid-motion without resetting value or velocity', () => {
+    const spring = createSpring({ stiffness: 80, damping: 26, mass: 1 });
+    for (let i = 0; i < 20; i += 1) spring.step(1 / 60, 1);
+    const valueBefore = spring.value;
+    const velocityBefore = spring.velocity;
+    expect(valueBefore).toBeGreaterThan(0.1);
+    expect(Math.abs(velocityBefore)).toBeGreaterThan(0.01);
+
+    spring.setOptions({ damping: 8 });
+    expect(spring.value).toBe(valueBefore);
+    expect(spring.velocity).toBe(velocityBefore);
+
+    for (let i = 0; i < 180; i += 1) spring.step(1 / 60, 1);
+    expect(spring.value).toBeCloseTo(1, 2);
+    expect(Math.abs(spring.velocity)).toBeLessThan(0.05);
+  });
 });
 
 describe('blink state machine', () => {
@@ -86,5 +102,30 @@ describe('scroll sprite controller', () => {
     expect(sprite.state.tilt).toBe(0);
     expect(sprite.state.blinkCount).toBe(0);
     expect(sprite.state.squashX).toBe(1);
+  });
+
+  it('updates controller options mid-motion without resetting tilt or velocity', () => {
+    const sprite = createScrollSprite({
+      referenceVelocity: 2600,
+      maxTilt: 7,
+      maxSquash: 0.036,
+      spring: { stiffness: 80, damping: 26, mass: 1 },
+    });
+    for (let i = 0; i < 20; i += 1) sprite.step(1 / 60, 2600);
+    const before = { ...sprite.state };
+    expect(Math.abs(before.tilt)).toBeGreaterThan(1);
+    expect(Math.abs(before.bodyVelocity)).toBeGreaterThan(0.1);
+
+    const updated = sprite.setOptions({
+      spring: { stiffness: 80, damping: 8, mass: 1 },
+      accentSpring: { stiffness: 40, damping: 8, mass: 1 },
+    });
+    expect(updated.tilt).toBe(before.tilt);
+    expect(updated.bodyVelocity).toBe(before.bodyVelocity);
+    expect(updated.blinkCount).toBe(before.blinkCount);
+
+    for (let i = 0; i < 180; i += 1) sprite.step(1 / 60, 2600);
+    expect(sprite.state.tilt).toBeCloseTo(7, 1);
+    expect(Math.abs(sprite.state.bodyVelocity)).toBeLessThan(0.1);
   });
 });

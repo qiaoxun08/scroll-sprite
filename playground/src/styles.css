@@ -140,4 +140,9 @@ a { color: inherit; text-decoration: none; }
   .choice-dot, .wordmark__mark { display: none; }
   .hero h1 { font-size: 42px; }
 }
-.is-reduced-motion .button, .is-reduced-motion .switch__track span { transition: none; }
+html.is-reduced-motion { scroll-behavior: auto; }
+html.is-reduced-motion *, html.is-reduced-motion *::before, html.is-reduced-motion *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+}

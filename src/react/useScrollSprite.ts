@@ -12,14 +12,20 @@ export function useScrollSprite(options: ScrollSpriteOptions = {}, input: Scroll
   const [state, setState] = useState<SpriteState>(initialState);
   const optionsRef = useRef(options);
   const inputRef = useRef(input);
+  const controllerRef = useRef<ReturnType<typeof createScrollSprite> | null>(null);
   optionsRef.current = options;
   inputRef.current = input;
   const optionsKey = JSON.stringify(options);
   const reducedMotion = input.reducedMotion;
 
   useEffect(() => {
+    controllerRef.current?.setOptions(optionsRef.current);
+  }, [optionsKey]);
+
+  useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const controller = createScrollSprite(optionsRef.current);
+    const controller = controllerRef.current ?? createScrollSprite(optionsRef.current);
+    controllerRef.current = controller;
     let frame = 0;
     let previousY = window.scrollY;
     let previousTime = performance.now();
@@ -49,7 +55,7 @@ export function useScrollSprite(options: ScrollSpriteOptions = {}, input: Scroll
       cancelAnimationFrame(frame);
       preference.removeEventListener('change', syncMotion);
     };
-  }, [optionsKey, reducedMotion]);
+  }, [reducedMotion]);
 
   return state;
 }

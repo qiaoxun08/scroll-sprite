@@ -21,10 +21,10 @@ export const initialState: SpriteState = {
  * It deliberately does not own a clock or DOM; callers pass dt and velocity.
  */
 export function createScrollSprite(options: ScrollSpriteOptions = {}) {
-  const referenceVelocity = options.referenceVelocity ?? 2600;
-  const maxTilt = options.maxTilt ?? 1.2;
-  const maxSquash = options.maxSquash ?? 0.012;
-  const shadowStrength = options.shadowStrength ?? 0.18;
+  let referenceVelocity = options.referenceVelocity ?? 2600;
+  let maxTilt = options.maxTilt ?? 1.2;
+  let maxSquash = options.maxSquash ?? 0.012;
+  let shadowStrength = options.shadowStrength ?? 0.18;
   const bodySpring = createSpring(options.spring);
   const accentSpring = createSpring(options.accentSpring ?? { stiffness: 40, damping: 14, mass: 1 });
   const blinker = createBlinker(options.blink);
@@ -45,6 +45,16 @@ export function createScrollSprite(options: ScrollSpriteOptions = {}) {
 
   return {
     get state() {
+      return state;
+    },
+    setOptions(next: ScrollSpriteOptions = {}) {
+      if (next.referenceVelocity !== undefined) referenceVelocity = next.referenceVelocity;
+      if (next.maxTilt !== undefined) maxTilt = next.maxTilt;
+      if (next.maxSquash !== undefined) maxSquash = next.maxSquash;
+      if (next.shadowStrength !== undefined) shadowStrength = next.shadowStrength;
+      bodySpring.setOptions(next.spring);
+      accentSpring.setOptions(next.accentSpring ?? { stiffness: 40, damping: 14, mass: 1 });
+      state = snapshot(state.velocitySignal);
       return state;
     },
     reset() {

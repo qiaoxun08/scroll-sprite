@@ -189,6 +189,13 @@ export function App() {
   const example = useMemo(() => reactExample(character, options), [character, options]);
   useEffect(() => setCopyStatus('copy'), [example]);
   useEffect(() => {
+    document.documentElement.classList.toggle('is-reduced-motion', reducedMotion);
+    return () => {
+      document.documentElement.classList.remove('is-reduced-motion');
+    };
+  }, [reducedMotion]);
+
+  useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     const update = () => setReducedMotion(media.matches);
     media.addEventListener('change', update);
