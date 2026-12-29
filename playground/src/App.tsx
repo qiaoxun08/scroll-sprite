@@ -162,13 +162,22 @@ export function App() {
       (location.hostname === '127.0.0.1' || location.hostname === 'localhost') &&
       location.port === '4191';
     const homeBase = isLocalBundle ? 'http://127.0.0.1:3010' : 'https://xunqiao.xyz';
-    const fromParam = new URLSearchParams(location.search).get('from');
+    const params = new URLSearchParams(location.search);
+    const fromParam = params.get('from');
     return {
       homeHref: `${homeBase}${fromParam === 'projects' ? '/projects' : '/'}`,
-      cameFromXunqiao: fromParam === 'home' || fromParam === 'projects',
+      cameFromXunqiao: params.get('back') === '1' && (fromParam === 'home' || fromParam === 'projects'),
       entryHistoryLength: window.history.length,
     };
   });
+
+  // A shared URL should return to the directory, even in an existing tab.
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (!url.searchParams.has('back')) return;
+    url.searchParams.delete('back');
+    window.history.replaceState(window.history.state, '', url);
+  }, []);
 
   function handleHomeClick(event: React.MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -202,6 +211,10 @@ export function App() {
     velocity: (now, velocity) => {
       const current = pulse.current;
       if (!current) return velocity;
+      if (velocity !== 0) {
+        pulse.current = null;
+        return velocity;
+      }
       const elapsed = now - current.start;
       const sample = previewVelocity(elapsed, current.speed);
       if (!sample && elapsed > 0) pulse.current = null;
@@ -209,8 +222,13 @@ export function App() {
     },
   });
   const example = useMemo(() => reactExample(character, options), [character, options]);
-  useEffect(() => setCopyStatus('copy'), [example]);
+  const copyRequest = useRef(0);
   useEffect(() => {
+    copyRequest.current++;
+    setCopyStatus('copy');
+  }, [example]);
+  useEffect(() => {
+    if (reducedMotion) pulse.current = null;
     document.documentElement.classList.toggle('is-reduced-motion', reducedMotion);
     return () => {
       document.documentElement.classList.remove('is-reduced-motion');
@@ -230,27 +248,32 @@ export function App() {
   }, [copyStatus]);
 
   async function copyExample() {
+    const request = ++copyRequest.current;
     try {
       await navigator.clipboard.writeText(example);
-      if (code.current?.value === example) setCopyStatus('copied');
+      if (request === copyRequest.current && code.current?.value === example) setCopyStatus('copied');
     } catch {
-      code.current?.select();
+      if (request !== copyRequest.current || code.current?.value !== example) return;
+      code.current.select();
       setCopyStatus('manual');
     }
   }
+
+  const latestState = useRef(motionState);
+  useEffect(() => { latestState.current = motionState; }, [motionState]);
 
   useEffect(() => {
     const demo = {
       scrollBy: (delta: number) => window.scrollBy({ top: delta, behavior: 'instant' }),
       setReducedMotion,
       setLanguage,
-      getState: () => motionState,
+      getState: () => latestState.current,
     };
     (window as typeof window & { __SCROLL_SPRITE_DEMO__?: typeof demo }).__SCROLL_SPRITE_DEMO__ = demo;
     return () => {
       delete (window as typeof window & { __SCROLL_SPRITE_DEMO__?: typeof demo }).__SCROLL_SPRITE_DEMO__;
     };
-  }, [motionState]);
+  }, []);
 
   return (
     <div className={`app ${reducedMotion ? 'is-reduced-motion' : ''}`}>

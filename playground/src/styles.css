@@ -17,7 +17,6 @@
   --lavender: #AF52DE;
   --track-off: rgba(120, 120, 120, 0.20);
   --btn-secondary-bg: #EBEBF0;
-  --topbar-bg: rgba(250, 250, 250, 0.62);
   --topbar-solid: #FFFFFF;
   --playback-bg: rgba(255, 255, 255, 0.78);
   --sheen: none;
@@ -38,7 +37,6 @@
     --lavender: #BF5AF2;
     --track-off: rgba(120, 120, 128, 0.36);
     --btn-secondary-bg: rgba(120, 120, 128, 0.28);
-    --topbar-bg: rgba(18, 18, 18, 0.58);
     --topbar-solid: #1C1C1E;
     --playback-bg: rgba(28, 28, 30, 0.76);
     --sheen: inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
@@ -62,9 +60,7 @@ a { color: inherit; text-decoration: none; }
   align-items: center;
   justify-content: space-between;
   padding: 10px clamp(20px, 5vw, 72px);
-  background: var(--topbar-bg);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: var(--topbar-solid);
   box-shadow: inset 0 -0.5px 0 var(--line);
 }
 .topbar > * { pointer-events: auto; }
@@ -224,7 +220,7 @@ a { color: inherit; text-decoration: none; }
   .topbar__hint { font-size: 11px; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .topbar, .playback {
+  .playback {
     background: var(--topbar-solid);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;

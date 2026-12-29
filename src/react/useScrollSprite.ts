@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { createScrollSprite, initialState } from '../core/index.js';
 import type { ScrollSpriteOptions, SpriteState } from '../core/index.js';
 
+const stateKeys = Object.keys(initialState) as (keyof SpriteState)[];
+
 export interface ScrollInput {
   reducedMotion?: boolean;
   /** Optional input for a custom scroller or an in-place playground preview. */
@@ -27,6 +29,7 @@ export function useScrollSprite(options: ScrollSpriteOptions = {}, input: Scroll
     const controller = controllerRef.current ?? createScrollSprite(optionsRef.current);
     controllerRef.current = controller;
     let frame = 0;
+    let published = initialState;
     let previousY = window.scrollY;
     let previousTime = performance.now();
 
@@ -36,12 +39,18 @@ export function useScrollSprite(options: ScrollSpriteOptions = {}, input: Scroll
       const velocity = dt > 0 ? (y - previousY) / dt : 0;
       previousY = y;
       previousTime = now;
-      setState(controller.step(dt, inputRef.current.velocity?.(now, velocity) ?? velocity));
+      // Keep the blink clock and custom input alive without rerendering idle sprites.
+      const next = controller.step(dt, inputRef.current.velocity?.(now, velocity) ?? velocity);
+      if (stateKeys.some(key => next[key] !== published[key])) {
+        published = next;
+        setState(next);
+      }
       frame = requestAnimationFrame(frameLoop);
     };
     const syncMotion = () => {
       cancelAnimationFrame(frame);
       controller.reset();
+      published = initialState;
       setState(initialState);
       if (reducedMotion ?? preference.matches) return;
       previousY = window.scrollY;
