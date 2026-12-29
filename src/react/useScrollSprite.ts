@@ -2,17 +2,23 @@ import { useEffect, useRef, useState } from 'react';
 import { createScrollSprite, initialState } from '../core/index.js';
 import type { ScrollSpriteOptions, SpriteState } from '../core/index.js';
 
-/**
- * Tracks window scroll velocity and feeds the pure controller once per frame.
- * The component tree only receives state; the math remains framework-agnostic.
- */
-export function useScrollSprite(options: ScrollSpriteOptions = {}) {
+export interface ScrollInput {
+  reducedMotion?: boolean;
+  /** Optional input for a custom scroller or an in-place playground preview. */
+  velocity?: (now: number, windowVelocity: number) => number;
+}
+
+export function useScrollSprite(options: ScrollSpriteOptions = {}, input: ScrollInput = {}) {
   const [state, setState] = useState<SpriteState>(initialState);
   const optionsRef = useRef(options);
+  const inputRef = useRef(input);
   optionsRef.current = options;
+  inputRef.current = input;
   const optionsKey = JSON.stringify(options);
+  const reducedMotion = input.reducedMotion;
 
   useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const controller = createScrollSprite(optionsRef.current);
     let frame = 0;
     let previousY = window.scrollY;
@@ -20,17 +26,30 @@ export function useScrollSprite(options: ScrollSpriteOptions = {}) {
 
     const frameLoop = (now: number) => {
       const dt = Math.min(0.1, Math.max(0, (now - previousTime) / 1000));
-      const currentY = window.scrollY;
-      const velocity = dt > 0 ? (currentY - previousY) / dt : 0;
-      previousY = currentY;
+      const y = window.scrollY;
+      const velocity = dt > 0 ? (y - previousY) / dt : 0;
+      previousY = y;
       previousTime = now;
-      setState(controller.step(dt, velocity));
+      setState(controller.step(dt, inputRef.current.velocity?.(now, velocity) ?? velocity));
+      frame = requestAnimationFrame(frameLoop);
+    };
+    const syncMotion = () => {
+      cancelAnimationFrame(frame);
+      controller.reset();
+      setState(initialState);
+      if (reducedMotion ?? preference.matches) return;
+      previousY = window.scrollY;
+      previousTime = performance.now();
       frame = requestAnimationFrame(frameLoop);
     };
 
-    frame = requestAnimationFrame(frameLoop);
-    return () => cancelAnimationFrame(frame);
-  }, [optionsKey]);
+    syncMotion();
+    if (reducedMotion === undefined) preference.addEventListener('change', syncMotion);
+    return () => {
+      cancelAnimationFrame(frame);
+      preference.removeEventListener('change', syncMotion);
+    };
+  }, [optionsKey, reducedMotion]);
 
   return state;
 }

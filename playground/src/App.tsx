@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { previewVelocity, reactExample } from './preset';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollSprite, useScrollSprite, type CharacterKind } from '../../src/react';
 import type { ScrollSpriteOptions } from '../../src/core';
 
@@ -13,15 +14,14 @@ const characters: Array<{ id: CharacterKind; key: 'slime' | 'blocky' | 'ghost' }
 const copy = {
   zh: {
     htmlLang: 'zh-CN',
-    title: 'Scroll Sprite — 会听懂滚动的动效',
-    topHint: '滚动 / 感受 / 回弹',
+    title: 'Scroll Sprite — 滚动时倾斜，停下时回弹',
     language: 'EN',
-    eyebrow: '一个有呼吸感的微型动效系统',
-    titleA: '会听懂滚动的',
-    titleB: '动效小角色。',
-    lede: '一个由滚动速度、弹簧物理和一点耐心驱动的小角色。滚动页面，看它记住自己的运动轨迹。',
-    try: '试试 Playground',
-    note: '没有 CSS 时间循环，输入优先。',
+    eyebrow: 'React / 原生 JavaScript / TypeScript',
+    titleA: '滚动时倾斜，',
+    titleB: '停下时回弹。',
+    lede: '选一个角色，调调弹簧的阻尼。满意了就复制 React 代码，放进自己的页面。',
+    try: '调试角色',
+    note: '试试将阻尼从 26 降到 8。',
     previewLabel: 'Scroll Sprite 预览',
     captionA: '速度驱动',
     captionB: '弹簧塑形',
@@ -41,7 +41,7 @@ const copy = {
       maxTilt: '最大倾斜',
       maxSquash: '最大挤压',
     },
-    actions: { slow: '慢滚', fast: '快滚', pause: '暂停' },
+    actions: { slow: '慢滚', fast: '快滚', pause: '停止输入' },
     reduced: '减弱动态效果',
     metrics: {
       signal: '信号',
@@ -49,31 +49,26 @@ const copy = {
       squash: '挤压',
       blink: '眨眼',
       accent: '跟随',
-      fps: '帧率',
     },
-    sections: [
-      ['滚动的安静物理', '好的滚动交互不会大声喧哗。它读取速度，携带惯性，然后带着重量感回到静止。'],
-      ['小细节让角色活起来', '轻微的倾斜、小小的压扁、随速度缩小的影子。这些信号很克制，但组合起来会形成惊人的存在感。'],
-      ['动效应该有记忆', '下面的弹簧不是固定时长的 CSS 动画，而是一个小型物理系统：输入改变目标，身体再带着一点耐心追上来。'],
-      ['页面安静下来时，角色可以呼吸', '安静片刻后，眨眼状态机才会醒来。再次滚动时，它会优雅地让开。'],
-      ['调手感，而不只是调外观', '试试改变刚度、阻尼、质量和速度参考值。视觉语言不变，但性格会从利落变成柔软。'],
-      ['为真实界面而生', '核心没有 DOM 依赖，同一套运动可以驱动 Hero、卡片、Canvas 小角色或自定义插画。'],
-    ],
-    quote: '“最好的交互，是你的手比眼睛先理解它。”',
+    codeTitle: '带到你的项目',
+    codeHint: '先按 README 安装本地压缩包。参数会随滑块更新，组件默认跟随系统的减弱动效偏好。',
+    copy: '复制 React 代码',
+    copied: '已复制',
+    manual: '已选中代码，请手动复制。',
+    install: '查看安装方法 ↗',
     footerA: 'scroll-sprite / 开放动效实验',
     footerB: 'MIT',
   },
   en: {
     htmlLang: 'en',
     title: 'Scroll Sprite — motion that listens',
-    topHint: 'scroll / feel / return',
     language: '中文',
-    eyebrow: 'A tiny motion system with a pulse',
-    titleA: 'Scroll motion',
-    titleB: 'that listens.',
-    lede: 'A character driven by velocity, spring physics, and a little patience. Give it a scroll and watch the body remember where it came from.',
+    eyebrow: 'React / Vanilla JS / TypeScript',
+    titleA: 'Scroll.',
+    titleB: 'Bounce back.',
+    lede: 'Pick a character, tune the spring and take the React code back to your page.',
     try: 'Try the playground',
-    note: 'No CSS time loop. Input first.',
+    note: 'Try changing damping from 26 to 8.',
     previewLabel: 'Scroll Sprite preview',
     captionA: 'velocity-driven',
     captionB: 'spring-shaped',
@@ -93,7 +88,7 @@ const copy = {
       maxTilt: 'Max tilt',
       maxSquash: 'Max squash',
     },
-    actions: { slow: 'Slow roll', fast: 'Fast flick', pause: 'Pause' },
+    actions: { slow: 'Slow roll', fast: 'Fast flick', pause: 'Stop input' },
     reduced: 'Reduced motion',
     metrics: {
       signal: 'signal',
@@ -101,17 +96,13 @@ const copy = {
       squash: 'squash',
       blink: 'blink',
       accent: 'accent',
-      fps: 'fps',
     },
-    sections: [
-      ['The quiet physics of scroll', 'A good scroll interaction does not shout. It listens to velocity, carries momentum, and returns to rest with a sense of weight.'],
-      ['Small details make a character feel alive', 'A tiny tilt, a slight squash, a shadow that shrinks as speed increases. These signals are subtle, but together they create a surprisingly convincing presence.'],
-      ['Motion should have a memory', 'The spring below is not a fixed-duration CSS animation. It is a small physical system: input moves the target, and the body catches up with a little patience.'],
-      ['When the page is still, the character can breathe', 'After a quiet pause, the blink state machine wakes up. Scroll again and the blink gracefully gets out of the way.'],
-      ['Tune the feel, not just the look', 'Try changing stiffness, damping, mass, and the velocity reference. The visual language stays the same while the personality shifts from crisp to plush.'],
-      ['Built for real interfaces', 'The core has no DOM dependency, so the same motion can drive a hero, a card, a canvas sprite, or a custom illustration.'],
-    ],
-    quote: '“The best interaction is the one your hand understands before your eyes do.”',
+    codeTitle: 'Use this in React',
+    codeHint: 'Install the local tarball first. The code tracks your sliders and respects the system motion preference by default.',
+    copy: 'Copy React code',
+    copied: 'Copied',
+    manual: 'Code selected. Copy it manually.',
+    install: 'Install instructions ↗',
     footerA: 'scroll-sprite / open motion experiment',
     footerB: 'MIT',
   },
@@ -147,17 +138,22 @@ function Slider({ label, value, min, max, step, onChange, suffix = '' }: {
 
 export function App() {
   const [language, setLanguage] = useState<Lang>(() => {
+    const requested = new URLSearchParams(location.search).get('lang');
+    if (requested === 'en' || requested === 'zh') return requested;
     const saved = localStorage.getItem('scroll-sprite-language');
-    return saved === 'en' || saved === 'zh' ? saved : 'zh';
+    return saved === 'en' || saved === 'zh' ? saved : navigator.language.startsWith('zh') ? 'zh' : 'en';
   });
   const [character, setCharacter] = useState<CharacterKind>('slime');
   const [stiffness, setStiffness] = useState(80);
   const [damping, setDamping] = useState(26);
   const [mass, setMass] = useState(1);
   const [referenceVelocity, setReferenceVelocity] = useState(2600);
-  const [maxTilt, setMaxTilt] = useState(1.2);
-  const [maxSquash, setMaxSquash] = useState(0.012);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [maxTilt, setMaxTilt] = useState(7);
+  const [maxSquash, setMaxSquash] = useState(0.036);
+  const [reducedMotion, setReducedMotion] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [copyStatus, setCopyStatus] = useState<'copy' | 'copied' | 'manual'>('copy');
+  const code = useRef<HTMLTextAreaElement>(null);
+  const pulse = useRef<{ start: number; speed: 'slow' | 'fast' } | null>(null);
   const t = copy[language];
 
   useEffect(() => {
@@ -166,32 +162,53 @@ export function App() {
     localStorage.setItem('scroll-sprite-language', language);
   }, [language, t.htmlLang, t.title]);
 
+  useEffect(() => {
+    if (location.hash === '#playground') document.getElementById('playground')?.scrollIntoView({ behavior: 'instant' });
+  }, []);
+
   const options = useMemo<ScrollSpriteOptions>(() => ({
     spring: { stiffness, damping, mass },
     accentSpring: { stiffness: stiffness * 0.5, damping: Math.max(8, damping * 0.55), mass },
     referenceVelocity,
     maxTilt,
     maxSquash,
-    blink: reducedMotion
-      ? { idleDelay: Number.POSITIVE_INFINITY }
-      : { idleDelay: 1.2, minGap: 1.8, maxGap: 2.6 },
-  }), [stiffness, damping, mass, referenceVelocity, maxTilt, maxSquash, reducedMotion]);
+    blink: { idleDelay: 1.2, minGap: 1.8, maxGap: 2.6 },
+  }), [stiffness, damping, mass, referenceVelocity, maxTilt, maxSquash]);
 
-  const state = useScrollSprite(options);
-  const motionState = reducedMotion
-    ? {
-        ...state,
-        velocitySignal: 0,
-        tilt: 0,
-        bodyVelocity: 0,
-        squashX: 1,
-        squashY: 1,
-        shadowScale: 1,
-        shadowOpacity: 1,
-        accessoryRotation: 0,
-        blinkClosure: 0,
-      }
-    : state;
+  const motionState = useScrollSprite(options, {
+    reducedMotion,
+    velocity: (now, velocity) => {
+      const current = pulse.current;
+      if (!current) return velocity;
+      const elapsed = now - current.start;
+      const sample = previewVelocity(elapsed, current.speed);
+      if (!sample && elapsed > 0) pulse.current = null;
+      return sample;
+    },
+  });
+  const example = useMemo(() => reactExample(character, options), [character, options]);
+  useEffect(() => setCopyStatus('copy'), [example]);
+  useEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  useEffect(() => {
+    if (copyStatus !== 'copied') return;
+    const timer = window.setTimeout(() => setCopyStatus('copy'), 1800);
+    return () => window.clearTimeout(timer);
+  }, [copyStatus]);
+
+  async function copyExample() {
+    try {
+      await navigator.clipboard.writeText(example);
+      if (code.current?.value === example) setCopyStatus('copied');
+    } catch {
+      code.current?.select();
+      setCopyStatus('manual');
+    }
+  }
 
   useEffect(() => {
     const demo = {
@@ -220,7 +237,7 @@ export function App() {
             onClick={() => setLanguage(language === 'zh' ? 'en' : 'zh')}
             aria-label={language === 'zh' ? 'Switch to English' : '切换到中文'}
           >{t.language}</button>
-          <div className="topbar__hint">{t.topHint}</div>
+          <a className="topbar__hint" href="https://github.com/qiaoxun08/scroll-sprite">GitHub ↗</a>
         </div>
       </header>
 
@@ -257,10 +274,23 @@ export function App() {
                 className="icon-button"
                 type="button"
                 aria-label={t.reset}
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' })}
               >↑</button>
             </div>
 
+            <div className="playback">
+              <ScrollSprite state={motionState} character={character} />
+              <div className="panel__actions">
+                {(['slow', 'fast'] as const).map(speed =>
+                  <button key={speed} className={`button button--${speed === 'fast' ? 'dark' : 'light'}`}
+                    type="button" disabled={reducedMotion}
+                    onClick={() => { pulse.current = { start: performance.now(), speed }; }}>
+                    {t.actions[speed]}
+                  </button>)}
+                <button className="button button--quiet" type="button" disabled={reducedMotion}
+                  onClick={() => { pulse.current = null; }}>{t.actions.pause}</button>
+              </div>
+            </div>
             <div className="character-picker">
               {characters.map((item) => {
                 const labels = t.characterLabels[item.key];
@@ -286,15 +316,9 @@ export function App() {
               <Slider label={t.controls.stiffness} value={stiffness} min={20} max={180} step={1} onChange={setStiffness} />
               <Slider label={t.controls.damping} value={damping} min={5} max={60} step={1} onChange={setDamping} />
               <Slider label={t.controls.mass} value={mass} min={0.5} max={2.5} step={0.1} onChange={setMass} />
-              <Slider label={t.controls.referenceVelocity} value={referenceVelocity} min={1200} max={5200} step={100} onChange={setReferenceVelocity} suffix={language === 'zh' ? ' px/s' : ' px/s'} />
-              <Slider label={t.controls.maxTilt} value={maxTilt} min={0.2} max={2.5} step={0.1} onChange={setMaxTilt} suffix="°" />
-              <Slider label={t.controls.maxSquash} value={maxSquash * 1000} min={2} max={24} step={1} onChange={(value) => setMaxSquash(value / 1000)} suffix="‰" />
-            </div>
-
-            <div className="panel__actions">
-              <button className="button button--light" type="button" onClick={() => window.scrollBy({ top: 520, behavior: 'smooth' })}>{t.actions.slow}</button>
-              <button className="button button--dark" type="button" onClick={() => window.scrollBy({ top: 1800, behavior: 'smooth' })}>{t.actions.fast}</button>
-              <button className="button button--quiet" type="button" onClick={() => window.scrollTo({ top: window.scrollY, behavior: 'instant' })}>{t.actions.pause}</button>
+              <Slider label={t.controls.referenceVelocity} value={referenceVelocity} min={1200} max={5200} step={100} onChange={setReferenceVelocity} suffix=" px/s" />
+              <Slider label={t.controls.maxTilt} value={maxTilt} min={0.2} max={18} step={0.1} onChange={setMaxTilt} suffix="°" />
+              <Slider label={t.controls.maxSquash} value={maxSquash * 1000} min={2} max={100} step={1} onChange={(value) => setMaxSquash(value / 1000)} suffix="‰" />
             </div>
 
             <label className="switch">
@@ -303,25 +327,24 @@ export function App() {
               <span>{t.reduced}</span>
             </label>
 
-            <div className="metrics" aria-live="polite">
+            <div className="metrics">
               <div><span>{t.metrics.signal}</span><strong>{motionState.velocitySignal.toFixed(2)}</strong></div>
               <div><span>{t.metrics.tilt}</span><strong>{motionState.tilt.toFixed(2)}°</strong></div>
               <div><span>{t.metrics.squash}</span><strong>{motionState.squashY.toFixed(3)}</strong></div>
-              <div><span>{t.metrics.blink}</span><strong>{state.blinkCount}</strong></div>
+              <div><span>{t.metrics.blink}</span><strong>{motionState.blinkCount}</strong></div>
               <div><span>{t.metrics.accent}</span><strong>{motionState.accessoryRotation.toFixed(2)}°</strong></div>
-              <div><span>{t.metrics.fps}</span><strong>60</strong></div>
+              <div><span>{language === 'zh' ? '限幅 px/s' : 'Capped px/s'}</span><strong>{Math.round(motionState.velocitySignal * referenceVelocity)}</strong></div>
             </div>
           </aside>
 
           <article className="article">
-            {t.sections.map(([title, body], index) => (
-              <section className={`article__section article__section--${index + 1}`} key={title}>
-                <p className="article__index">0{index + 1}</p>
-                <h2>{title}</h2>
-                <p>{body}</p>
-                {index === 1 && <blockquote>{t.quote}</blockquote>}
-              </section>
-            ))}
+            <h2>{t.codeTitle}</h2>
+            <p>{t.codeHint}</p>
+            <div className="handoff">
+              <button type="button" className="button button--dark" onClick={copyExample} aria-live="polite">{t[copyStatus]}</button>
+              <a href={`https://github.com/qiaoxun08/scroll-sprite/blob/main/${language === 'zh' ? 'README_CN.md' : 'README.md'}#react`}>{t.install}</a>
+            </div>
+            <textarea ref={code} readOnly spellCheck={false} aria-label={t.codeTitle} value={example} />
             <footer className="footer">
               <span>{t.footerA}</span>
               <span>{t.footerB}</span>

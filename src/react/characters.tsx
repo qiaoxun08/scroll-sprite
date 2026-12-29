@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactElement } from 'react';
+import { useId, type CSSProperties, type ReactElement } from 'react';
 
 export type CharacterKind = 'slime' | 'blocky' | 'ghost';
 
@@ -23,16 +23,17 @@ function Eye({ x, y, closure }: { x: number; y: number; closure: number }) {
 }
 
 function Slime({ closure }: { closure: number }): ReactElement {
+  const gradient = useId();
   return (
     <svg viewBox="0 0 220 240" role="img" aria-label="Friendly geometric slime">
       <defs>
-        <linearGradient id="slime-body" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#8dd9c2" />
           <stop offset="1" stopColor="#4eb59c" />
         </linearGradient>
       </defs>
       <ellipse cx="110" cy="218" rx="70" ry="12" fill="#17202a" opacity=".13" />
-      <path d="M38 174c0-58 21-112 72-112s72 54 72 112c0 26-26 38-72 38s-72-12-72-38Z" fill="url(#slime-body)" />
+      <path d="M38 174c0-58 21-112 72-112s72 54 72 112c0 26-26 38-72 38s-72-12-72-38Z" fill={`url(#${gradient})`} />
       <path d="M66 91c10-28 31-45 52-47" fill="none" stroke="#d9fff2" strokeWidth="9" strokeLinecap="round" opacity=".5" />
       <Eye x={83} y={139} closure={closure} />
       <Eye x={137} y={139} closure={closure} />
