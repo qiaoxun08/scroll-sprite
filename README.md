@@ -1,10 +1,10 @@
 # Scroll Sprite
 
-Scroll Sprite animates an SVG character using scroll velocity. When scrolling stops, a spring brings the character upright. Tune the spring in the [playground](https://qiaoxun08.github.io/scroll-sprite/?lang=en#playground), then copy a React component with your exact settings or connect a plain DOM element.
+Scroll Sprite animates an SVG character using scroll velocity. When scrolling stops, a spring brings the character upright. Tune the spring in the [playground](https://demo.xunqiao.xyz/scroll-sprite/?lang=en#playground), then copy a React component with your exact settings or connect a plain DOM element.
 
-[Live demo](https://qiaoxun08.github.io/scroll-sprite/?lang=en#playground) · [简体中文](README_CN.md) · [Quick start](#quick-start) · [![CI](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[Live demo](https://demo.xunqiao.xyz/scroll-sprite/?lang=en#playground) ([GitHub Pages fallback](https://qiaoxun08.github.io/scroll-sprite/?lang=en#playground)) · [More projects](https://xunqiao.xyz/projects) · [简体中文](README_CN.md) · [Quick start](#quick-start) · [![CI](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[![Scroll, tilt and rebound](https://raw.githubusercontent.com/qiaoxun08/scroll-sprite/main/assets/demo.gif)](https://qiaoxun08.github.io/scroll-sprite/?lang=en#playground)
+[![Scroll, tilt and rebound](https://raw.githubusercontent.com/qiaoxun08/scroll-sprite/main/assets/demo.gif)](https://demo.xunqiao.xyz/scroll-sprite/?lang=en#playground)
 
 ## Quick start
 
@@ -27,7 +27,7 @@ After `npm ci`, run `npm pack` in the clone. Copy the resulting `scroll-sprite-0
 npm install ./scroll-sprite-0.1.0.tgz
 ```
 
-Render this component on a scrollable page, or copy the full example from the [playground](https://qiaoxun08.github.io/scroll-sprite/?lang=en#playground).
+Render this component on a scrollable page, or copy the full example from the [playground](https://demo.xunqiao.xyz/scroll-sprite/?lang=en#playground).
 
 ```jsx
 import { ScrollSprite, useScrollSprite } from 'scroll-sprite/react'

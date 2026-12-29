@@ -16,6 +16,7 @@ const copy = {
     htmlLang: 'zh-CN',
     title: 'Scroll Sprite — 滚动时倾斜，停下时回弹',
     language: 'EN',
+    home: '← 寻桥',
     eyebrow: 'React / 原生 JavaScript / TypeScript',
     titleA: '滚动时倾斜，',
     titleB: '停下时回弹。',
@@ -63,6 +64,7 @@ const copy = {
     htmlLang: 'en',
     title: 'Scroll Sprite — motion that listens',
     language: '中文',
+    home: '← Xunqiao',
     eyebrow: 'React / Vanilla JS / TypeScript',
     titleA: 'Scroll.',
     titleB: 'Bounce back.',
@@ -155,6 +157,10 @@ export function App() {
   const code = useRef<HTMLTextAreaElement>(null);
   const pulse = useRef<{ start: number; speed: 'slow' | 'fast' } | null>(null);
   const t = copy[language];
+  const isLocalBundle =
+    (location.hostname === '127.0.0.1' && location.port === '4191') ||
+    (location.hostname === 'localhost' && location.port === '4191');
+  const homeHref = isLocalBundle ? 'http://127.0.0.1:3010/' : 'https://xunqiao.xyz/';
 
   useEffect(() => {
     document.documentElement.lang = t.htmlLang;
@@ -238,6 +244,7 @@ export function App() {
           <span>scroll-sprite</span>
         </a>
         <div className="topbar__right">
+          <a className="home-link" href={homeHref}>{t.home}</a>
           <button
             className="language-toggle"
             type="button"

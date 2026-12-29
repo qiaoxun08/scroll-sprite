@@ -1,10 +1,10 @@
 # Scroll Sprite
 
-页面滚得越快，SVG 小角色就歪得越厉害。停下来以后，弹簧把它拉回原位。在[调参面板](https://qiaoxun08.github.io/scroll-sprite/?lang=zh#playground)试手感，直接复制带当前角色和参数的 React 组件，或用原生 JS 接入。
+页面滚得越快，SVG 小角色就歪得越厉害。停下来以后，弹簧把它拉回原位。在[调参面板](https://demo.xunqiao.xyz/scroll-sprite/?lang=zh#playground)试手感，直接复制带当前角色和参数的 React 组件，或用原生 JS 接入。
 
-[在线演示](https://qiaoxun08.github.io/scroll-sprite/?lang=zh#playground) · [English](README.md) · [快速开始](#快速开始) · [![CI](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[在线演示](https://demo.xunqiao.xyz/scroll-sprite/?lang=zh#playground)（[海外 / GitHub Pages 备用](https://qiaoxun08.github.io/scroll-sprite/?lang=zh#playground)）· [更多项目](https://xunqiao.xyz/projects) · [English](README.md) · [快速开始](#快速开始) · [![CI](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/scroll-sprite/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[![滚动、倾斜与回弹](https://raw.githubusercontent.com/qiaoxun08/scroll-sprite/main/assets/demo.gif)](https://qiaoxun08.github.io/scroll-sprite/?lang=zh#playground)
+[![滚动、倾斜与回弹](https://raw.githubusercontent.com/qiaoxun08/scroll-sprite/main/assets/demo.gif)](https://demo.xunqiao.xyz/scroll-sprite/?lang=zh#playground)
 
 ## 快速开始
 
@@ -27,7 +27,7 @@ npm run dev
 npm install ./scroll-sprite-0.1.0.tgz
 ```
 
-把组件放进可滚动的页面。也可以直接复制[调参面板](https://qiaoxun08.github.io/scroll-sprite/?lang=zh#playground)生成的整段代码。
+把组件放进可滚动的页面。也可以直接复制[调参面板](https://demo.xunqiao.xyz/scroll-sprite/?lang=zh#playground)生成的整段代码。
 
 ```jsx
 import { ScrollSprite, useScrollSprite } from 'scroll-sprite/react'
