@@ -6,19 +6,36 @@ export interface BlinkEvent {
   opened: boolean;
 }
 
+function positive(value: number, name: string): number {
+  if (!Number.isFinite(value) || value <= 0) throw new RangeError(`${name} must be a finite number greater than 0.`);
+  return value;
+}
+
+function nonNegative(value: number, name: string): number {
+  if (!Number.isFinite(value) || value < 0) throw new RangeError(`${name} must be a finite number greater than or equal to 0.`);
+  return value;
+}
+
 /**
  * The blink timer is intentionally input-driven: scrolling cancels a blink and
  * the sprite only starts a new blink after a quiet pause.
  */
 export function createBlinker(options: BlinkOptions = {}) {
-  const idleDelay = options.idleDelay ?? 2;
-  const minGap = options.minGap ?? 3;
-  const maxGap = options.maxGap ?? 7;
-  const closeDuration = options.closeDuration ?? 0.11;
-  const openDuration = options.openDuration ?? 0.09;
+  const idleDelay = nonNegative(options.idleDelay ?? 2, 'idleDelay');
+  const minGap = nonNegative(options.minGap ?? 3, 'minGap');
+  const maxGap = nonNegative(options.maxGap ?? 7, 'maxGap');
+  if (maxGap < minGap) throw new RangeError('maxGap must be greater than or equal to minGap.');
+  const closeDuration = positive(options.closeDuration ?? 0.11, 'closeDuration');
+  const openDuration = positive(options.openDuration ?? 0.09, 'openDuration');
   const random = options.random ?? Math.random;
+  if (typeof random !== 'function') throw new TypeError('random must be a function.');
+  const nextRandom = () => {
+    const value = random();
+    if (!Number.isFinite(value) || value < 0 || value > 1) throw new RangeError('random must return a finite number between 0 and 1.');
+    return value;
+  };
   let idleTime = 0;
-  let countdown = minGap + random() * Math.max(0, maxGap - minGap);
+  let countdown = minGap + nextRandom() * Math.max(0, maxGap - minGap);
   let phase: 'idle' | 'closing' | 'opening' = 'idle';
   let phaseTime = 0;
   let closure = 0;
@@ -33,7 +50,7 @@ export function createBlinker(options: BlinkOptions = {}) {
     },
     reset() {
       idleTime = 0;
-      countdown = minGap + random() * Math.max(0, maxGap - minGap);
+      countdown = minGap + nextRandom() * Math.max(0, maxGap - minGap);
       phase = 'idle';
       phaseTime = 0;
       closure = 0;
@@ -80,7 +97,7 @@ export function createBlinker(options: BlinkOptions = {}) {
           phaseTime = 0;
           closure = 0;
           events.opened = true;
-          countdown = minGap + random() * Math.max(0, maxGap - minGap);
+          countdown = minGap + nextRandom() * Math.max(0, maxGap - minGap);
           idleTime = 0;
         }
       }

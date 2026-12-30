@@ -5,6 +5,7 @@ import {
   createScrollSprite,
   createSpring,
   normalizeVelocity,
+  prefersReducedMotion,
   shadowFromSpeed,
   squashFromSpeed,
   tiltFromSpeed,
@@ -57,6 +58,35 @@ describe('motion primitives', () => {
     for (let i = 0; i < 180; i += 1) spring.step(1 / 60, 1);
     expect(spring.value).toBeCloseTo(1, 2);
     expect(Math.abs(spring.velocity)).toBeLessThan(0.05);
+  });
+});
+
+describe('parameter validation and encapsulation', () => {
+  it('rejects invalid spring and motion parameters', () => {
+    expect(() => createSpring({ mass: 0 })).toThrow(/mass/);
+    expect(() => createSpring({ stiffness: Number.NaN })).toThrow(/finite/);
+    expect(() => normalizeVelocity(1, 0)).toThrow(/reference velocity/);
+    expect(() => shadowFromSpeed(1, Number.POSITIVE_INFINITY)).toThrow(/finite/);
+    expect(shadowFromSpeed(1, 2).opacity).toBe(0);
+    expect(() => createBlinker({ closeDuration: 0 })).toThrow(/closeDuration/);
+    expect(() => createBlinker({ minGap: 2, maxGap: 1 })).toThrow(/maxGap/);
+  });
+
+  it('returns frozen state snapshots without exposing controller internals', () => {
+    const sprite = createScrollSprite();
+    const state = sprite.state;
+    expect(Object.isFrozen(state)).toBe(true);
+    expect(() => {
+      (state as { tilt: number }).tilt = 99;
+    }).toThrow();
+    expect(sprite.state.tilt).toBe(0);
+  });
+
+  it('shares the reduced-motion decision across adapters', () => {
+    expect(prefersReducedMotion(true, { matches: false })).toBe(true);
+    expect(prefersReducedMotion(false, { matches: true })).toBe(false);
+    expect(prefersReducedMotion(undefined, { matches: true })).toBe(true);
+    expect(prefersReducedMotion(undefined, { matches: false })).toBe(false);
   });
 });
 

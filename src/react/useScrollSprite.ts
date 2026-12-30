@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { createScrollSprite, initialState } from '../core/index.js';
+import { createScrollSprite, initialState, prefersReducedMotion } from '../core/index.js';
 import type { ScrollSpriteOptions, SpriteState } from '../core/index.js';
 
 const stateKeys = Object.keys(initialState) as (keyof SpriteState)[];
@@ -52,7 +52,7 @@ export function useScrollSprite(options: ScrollSpriteOptions = {}, input: Scroll
       controller.reset();
       published = initialState;
       setState(initialState);
-      if (reducedMotion ?? preference.matches) return;
+      if (prefersReducedMotion(reducedMotion, preference)) return;
       previousY = window.scrollY;
       previousTime = performance.now();
       frame = requestAnimationFrame(frameLoop);

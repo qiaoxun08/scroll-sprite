@@ -1,4 +1,10 @@
-import { createScrollSprite, type ScrollSpriteOptions, type SpriteState } from '../core/index.js';
+import {
+  createScrollSprite,
+  prefersReducedMotion,
+  type MotionPreference,
+  type ScrollSpriteOptions,
+  type SpriteState,
+} from '../core/index.js';
 
 export interface VanillaSpriteHandle {
   destroy(): void;
@@ -14,18 +20,20 @@ export function mountScrollSprite(
   element: HTMLElement,
   options: ScrollSpriteOptions = {},
 ): VanillaSpriteHandle {
-  let currentOptions = options;
-  let controller = createScrollSprite(currentOptions);
+  const controller = createScrollSprite(options);
   let frame = 0;
   let previousY = window.scrollY;
   let previousTime = performance.now();
+  const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   const render = (state: SpriteState) => {
     element.style.setProperty('--sprite-tilt', `${state.tilt.toFixed(3)}deg`);
+    element.style.setProperty('--sprite-tilt-velocity', `${state.bodyVelocity.toFixed(3)}deg/s`);
     element.style.setProperty('--sprite-scale-x', state.squashX.toFixed(4));
     element.style.setProperty('--sprite-scale-y', state.squashY.toFixed(4));
     element.style.setProperty('--sprite-shadow-scale', state.shadowScale.toFixed(4));
     element.style.setProperty('--sprite-shadow-opacity', state.shadowOpacity.toFixed(4));
+    element.style.setProperty('--sprite-accessory-rotation', `${state.accessoryRotation.toFixed(3)}deg`);
     element.style.setProperty('--sprite-blink', state.blinkClosure.toFixed(4));
   };
 
@@ -38,17 +46,28 @@ export function mountScrollSprite(
     frame = requestAnimationFrame(loop);
   };
 
-  frame = requestAnimationFrame(loop);
+  const syncMotion = () => {
+    cancelAnimationFrame(frame);
+    controller.reset();
+    render(controller.state);
+    if (prefersReducedMotion(undefined, preference as MotionPreference)) return;
+    previousY = window.scrollY;
+    previousTime = performance.now();
+    frame = requestAnimationFrame(loop);
+  };
+
+  syncMotion();
+  preference.addEventListener('change', syncMotion);
   return {
     destroy() {
       cancelAnimationFrame(frame);
+      preference.removeEventListener('change', syncMotion);
     },
     getState() {
       return controller.state;
     },
     setOptions(next: ScrollSpriteOptions) {
-      currentOptions = next;
-      controller = createScrollSprite(currentOptions);
+      render(controller.setOptions(next));
     },
   };
 }
